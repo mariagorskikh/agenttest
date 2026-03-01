@@ -1,15 +1,27 @@
-# Maritime Test Agent
+# CrewAI Research Agent
 
-A minimal Flask agent for testing Maritime platform deployments from GitHub.
+A research assistant powered by CrewAI that uses a two-agent team to research topics and produce clear summaries.
 
-## Endpoints
+## How it works
 
-- `GET /` — Agent info
-- `GET /health` — Health check
-- `POST /chat` — Echo chat (accepts `{"message": "..."}`)
-- `POST /webhook` — Webhook receiver (echoes payload)
+1. **Researcher agent** — gathers information on your topic (uses web search if SERPER_API_KEY is set, otherwise relies on LLM knowledge)
+2. **Writer agent** — takes the research and produces a well-structured summary
 
-## Environment Variables
+## API
 
-- `PORT` — Server port (default: 8080)
-- `AGENT_NAME` — Optional agent display name
+- `POST /chat` — `{"message": "your research topic"}` → `{"response": "summary"}`
+- `GET /health` — health check
+- `GET /` — agent info
+
+## Environment variables
+
+- `OPENAI_API_KEY` (required) — GPT-4o
+- `SERPER_API_KEY` (optional) — enables web search via SerperDev
+
+## Run locally
+
+```bash
+export OPENAI_API_KEY=sk-...
+pip install -r requirements.txt
+python main.py
+```
