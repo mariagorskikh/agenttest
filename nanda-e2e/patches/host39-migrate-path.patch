@@ -1,0 +1,25 @@
+diff --git a/server/src/db/migrate.ts b/server/src/db/migrate.ts
+index 84e47bc..71db8c2 100644
+--- a/server/src/db/migrate.ts
++++ b/server/src/db/migrate.ts
+@@ -1,4 +1,4 @@
+-import { readdirSync } from 'node:fs';
++import { readdirSync, existsSync } from 'node:fs';
+ import path from 'node:path';
+ import postgres from 'postgres';
+ import { buildConfig } from '../config.js';
+@@ -20,7 +20,13 @@ async function migrate(): Promise<void> {
+       )
+     `;
+ 
+-    const dir = path.resolve(process.cwd(), 'db/migrations');
++    // Native dev runs from server/ with migrations in src/db/migrations;
++    // the Docker image copies them to ./db/migrations next to dist/.
++    const candidates = [
++      path.resolve(process.cwd(), 'src/db/migrations'),
++      path.resolve(process.cwd(), 'db/migrations'),
++    ];
++    const dir = candidates.find(existsSync) ?? candidates[candidates.length - 1];
+     const files = readdirSync(dir)
+       .filter((f) => f.endsWith('.sql'))
+       .sort();
